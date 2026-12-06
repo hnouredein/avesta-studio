@@ -36,6 +36,12 @@ on:
           - medium
           - small
 
+      vertical_crop:
+        description: "Crop the source to fill the 1080x1920 vertical frame instead of letterboxing it"
+        required: false
+        type: boolean
+        default: false
+
       settings_json:
         description: "Advanced: JSON object merged over the project settings (from the app)"
         required: false
@@ -152,6 +158,7 @@ jobs:
           HOOK: ${{ inputs.hook_title }}
           LANG: ${{ inputs.language }}
           WMODEL: ${{ inputs.whisper_model }}
+          CROP: ${{ inputs.vertical_crop }}
         run: |
           python3 - <<'PY'
           import json, os
@@ -161,8 +168,8 @@ jobs:
               "language": os.environ.get("LANG", "en"),
               "whisperEnabled": True,
               "whisperModel": os.environ.get("WMODEL", "medium"),
-              "autoSmartCrop": False,
-              "verticalCrop": False,
+              "autoSmartCrop": os.environ.get("CROP", "").strip().lower() == "true",
+              "verticalCrop": os.environ.get("CROP", "").strip().lower() == "true",
               "teaserHookEnabled": False,
               "bilingualCaptions": True,
               "overlays": [{"mode": "delogo", "x": 0, "y": 1, "w": 100, "h": 9, "start": 0, "end": 0}],
