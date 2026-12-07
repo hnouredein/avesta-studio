@@ -161,7 +161,7 @@ jobs:
           fi
           if [ -n "$DRIVE_PATH" ]; then
             echo "Source comes from Drive: $DRIVE_PATH"
-            curl -fsSL https://rclone.org/install.sh | sudo bash
+            command -v rclone >/dev/null || curl -fsSL https://rclone.org/install.sh | sudo bash
             printf '%s' "$RCLONE_CONF" > /tmp/rclone-src.conf
             chmod 600 /tmp/rclone-src.conf
             rclone --config /tmp/rclone-src.conf copyto "drive:$DRIVE_PATH" "$JOB/input.mp4" --stats-one-line
@@ -233,7 +233,7 @@ jobs:
           RUN: ${{ github.run_number }}
         run: |
           set -e
-          curl -fsSL https://rclone.org/install.sh | sudo bash
+          command -v rclone >/dev/null || curl -fsSL https://rclone.org/install.sh | sudo bash
           printf '%s' "$RCLONE_CONF" > /tmp/rclone.conf
           chmod 600 /tmp/rclone.conf
           DEST="drive:avesta/$(date +%F)-job${RUN}"
