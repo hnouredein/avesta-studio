@@ -7,6 +7,10 @@ on:
       source_url:
         description: "Source video URL (TikTok / direct MP4 / etc.)"
         required: true
+      source_drive_path:
+        description: "Optional: path on the drive: rclone remote (e.g. avesta/sources/clip.mp4). When set, the file is copied from Drive instead of downloading source_url, and source_url may be empty."
+        required: false
+        default: ""
       title:
         description: "Video title (Arabic), optional"
         required: false
@@ -146,9 +150,20 @@ jobs:
       - name: Download source video
         env:
           SOURCE_URL: ${{ inputs.source_url }}
+          DRIVE_PATH: ${{ inputs.source_drive_path }}
+          RCLONE_CONF: ${{ secrets.RCLONE_CONF }}
         run: |
           mkdir -p "$JOB"
-          python3 scripts/fetch_sources.py "$SOURCE_URL" "$JOB/input.mp4"
+          if [ -n "$DRIVE_PATH" ]; then
+            echo "Source comes from Drive: $DRIVE_PATH"
+            curl -fsSL https://rclone.org/install.sh | sudo bash
+            printf '%s' "$RCLONE_CONF" > /tmp/rclone-src.conf
+            chmod 600 /tmp/rclone-src.conf
+            rclone --config /tmp/rclone-src.conf copyto "drive:$DRIVE_PATH" "$JOB/input.mp4" --stats-one-line
+            shred -u /tmp/rclone-src.conf
+          else
+            python3 scripts/fetch_sources.py "$SOURCE_URL" "$JOB/input.mp4"
+          fi
           test -s "$JOB/input.mp4"
           ls -la "$JOB/input.mp4"
 
